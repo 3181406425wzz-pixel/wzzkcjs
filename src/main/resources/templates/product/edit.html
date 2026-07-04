@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>编辑商品</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1e293b; padding: 28px 32px; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.top-links { display: flex; gap: 12px; margin-bottom: 20px; }
+.top-links a { display: inline-flex; align-items: center; gap: 4px; color: #64748b; text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; font-weight: 500; transition: all 0.2s; }
+.top-links a:hover { background: #edf2f7; color: #2c3e50; border-color: #2c3e50; }
+
+.page-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.page-header h1 { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; }
+.page-header .subtitle { font-size: 13px; color: #94a3b8; }
+
+.form-card { background: #ffffff; border: 1px solid #f0f0f0; border-radius: 16px; padding: 36px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); max-width: 960px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px 28px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.span-full { grid-column: 1 / -1; }
+.form-group.span-2 { grid-column: span 2; }
+.form-group label { font-size: 13px; color: #94a3b8; font-weight: 600; letter-spacing: 0.3px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; color: #334155; outline: none; background: #ffffff; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #2c3e50; box-shadow: 0 0 0 3px rgba(44,62,80,0.1); }
+.form-group input::placeholder, .form-group textarea::placeholder { color: #cbd5e1; }
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-group .hint { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+.btn-row { display: flex; gap: 14px; margin-top: 36px; grid-column: 1 / -1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 32px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s ease; font-family: inherit; }
+.btn-submit { background: #2c3e50; color: #fff; }
+.btn-submit:hover { background: #1a252f; box-shadow: 0 4px 14px rgba(44,62,80,0.3); transform: translateY(-1px); }
+.btn-cancel { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+.btn-cancel:hover { background: #e2e8f0; color: #475569; }
+</style>
+</head>
+<body>
+
+<div class="top-links">
+<a href="/welcome" target="contentFrame">🏠 返回首页</a>
+<a href="/product/list" target="contentFrame">← 返回列表</a>
+</div>
+
+<div class="page-header">
+<h1>✏️ 编辑商品</h1>
+<span class="subtitle" th:text="'正在编辑：' + ${product.name}">正在编辑：商品名称</span>
+</div>
+
+<div class="form-card">
+<form action="/product/edit" method="post" th:object="${product}">
+<input type="hidden" th:field="*{id}">
+
+<div class="form-grid">
+
+<div class="form-group">
+<label for="code">商品编号 *</label>
+<input type="text" id="code" th:field="*{code}" placeholder="例如：PROD-001" required>
+<span class="hint">唯一标识，用于快速检索</span>
+</div>
+
+<div class="form-group">
+<label for="name">商品名称 *</label>
+<input type="text" id="name" th:field="*{name}" placeholder="请输入商品名称" required>
+</div>
+
+<div class="form-group">
+<label for="price">价格 *</label>
+<input type="number" id="price" th:field="*{price}" step="0.01" min="0" placeholder="0.00" required>
+</div>
+
+<div class="form-group">
+<label for="discount">折扣比例</label>
+<input type="number" id="discount" th:field="*{discount}" step="0.05" min="0.05" max="1.0" placeholder="0.85">
+<span class="hint">0.05~1.0，留空=无折扣</span>
+</div>
+
+<div class="form-group">
+<label for="releaseDate">发布日期 *</label>
+<input type="date" id="releaseDate" th:field="*{releaseDate}" required>
+</div>
+
+<div class="form-group">
+<label for="catId">所属分类 *</label>
+<select id="catId" th:field="*{catId}" required>
+<option value="">请选择分类</option>
+<option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="photoUrl">图片链接</label>
+<input type="text" id="photoUrl" th:field="*{photoUrl}" placeholder="https://example.com/image.jpg">
+<span class="hint">商品图片的 URL 地址</span>
+</div>
+
+<div class="form-group">
+<label for="keywords">搜索关键词</label>
+<input type="text" id="keywords" th:field="*{keywords}" placeholder="关键词1,关键词2,关键词3">
+<span class="hint">逗号分隔，用户搜索时匹配</span>
+</div>
+
+<div class="form-group">
+<label>是否热门</label>
+<select th:field="*{isHot}">
+<option value="0">否</option>
+<option value="1">是</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>是否新品</label>
+<select th:field="*{isNew}">
+<option value="0">否</option>
+<option value="1">是</option>
+</select>
+</div>
+
+<div class="form-group span-2">
+<label for="descp">商品描述</label>
+<textarea id="descp" th:field="*{descp}" placeholder="请输入商品的详细描述信息"></textarea>
+</div>
+
+<div class="form-group span-2">
+<label for="specs">商品规格</label>
+<textarea id="specs" th:field="*{specs}" placeholder="每行一条规格" style="min-height:80px;"></textarea>
+<span class="hint">每行一条规格，格式：名称：数值</span>
+</div>
+
+<div class="btn-row">
+<button type="submit" class="btn btn-submit">💾 保存修改</button>
+<a href="/product/list" target="contentFrame" class="btn btn-cancel">取消</a>
+</div>
+
+</div>
+</form>
+</div>
+
+</body>
+</html>

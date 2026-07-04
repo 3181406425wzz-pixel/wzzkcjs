@@ -1,0 +1,401 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WZZ严选 - 服务中心</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f1f5f9; color: #334155; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Top bar */
+.top-bar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 32px; height: 60px; gap: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.top-bar .logo { font-size: 22px; font-weight: 900; color: #e60012; text-decoration: none; white-space: nowrap; }
+.top-bar a { font-size: 14px; color: #64748b; text-decoration: none; transition: color 0.2s; }
+.top-bar a:hover { color: #e60012; }
+.top-bar .back-link { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 7px 16px; border: 1px solid #e2e8f0; border-radius: 8px; }
+.top-bar .back-link:hover { background: #f1f5f9; border-color: #1a73e8; color: #1a73e8; }
+
+.main { display: flex; max-width: 1140px; margin: 32px auto; padding: 0 24px; gap: 28px; flex: 1; align-items: flex-start; }
+
+/* Sidebar */
+.sidebar { width: 220px; flex-shrink: 0; background: #fff; border-radius: 14px; padding: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: sticky; top: 92px; }
+.sidebar .s-title { font-size: 12px; font-weight: 700; color: #94a3b8; padding: 0 20px 10px; letter-spacing: 2px; text-transform: uppercase; }
+.sidebar a { display: flex; align-items: center; gap: 8px; padding: 11px 20px; font-size: 14px; color: #475569; text-decoration: none; transition: all 0.15s; border-left: 3px solid transparent; }
+.sidebar a:hover { background: #f8fafc; color: #1a73e8; }
+.sidebar a.active { background: #eff6ff; color: #1a73e8; border-left-color: #1a73e8; font-weight: 600; }
+.sidebar .contact-box { margin: 16px 16px 0; padding: 14px; background: linear-gradient(135deg, #eff6ff, #f0fdf4); border-radius: 10px; font-size: 13px; line-height: 1.8; }
+.sidebar .contact-box .c-label { font-weight: 600; color: #1e293b; }
+.sidebar .contact-box .c-value { color: #e60012; font-weight: 600; }
+
+/* Content */
+.content { flex: 1; background: #fff; border-radius: 14px; padding: 36px 40px; min-height: 500px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.content .sec { display: none; }
+.content .sec.active { display: block; }
+.content h1 { font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+.content .update-date { font-size: 13px; color: #94a3b8; margin-bottom: 28px; }
+.content h2 { font-size: 18px; font-weight: 700; color: #1e293b; margin: 28px 0 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
+.content h3 { font-size: 15px; font-weight: 600; color: #334155; margin: 20px 0 10px; }
+.content p { font-size: 14px; line-height: 1.9; color: #475569; margin-bottom: 14px; }
+.content ul { margin: 10px 0 16px; padding-left: 22px; }
+.content li { font-size: 14px; line-height: 2; color: #475569; }
+.content .highlight-box { padding: 18px 22px; background: #f8fafc; border-left: 4px solid #1a73e8; border-radius: 6px; margin: 16px 0; font-size: 14px; line-height: 1.8; }
+.content .highlight-box.green { border-left-color: #059669; background: #f0fdf4; }
+.content .highlight-box.orange { border-left-color: #ea580c; background: #fff7ed; }
+.content .highlight-box.red { border-left-color: #dc2626; background: #fef2f2; }
+.content table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+.content th { background: #f8fafc; padding: 10px 14px; text-align: left; font-weight: 600; color: #475569; border: 1px solid #e2e8f0; }
+.content td { padding: 10px 14px; border: 1px solid #e2e8f0; color: #475569; }
+.content .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.content .contact-card { padding: 18px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+.content .contact-card .cc-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+.content .contact-card .cc-value { font-size: 15px; font-weight: 600; color: #1e293b; }
+
+/* Footer */
+.footer { text-align: center; padding: 28px 24px; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0; margin-top: auto; }
+.footer .flinks { display: flex; justify-content: center; gap: 20px; margin-bottom: 12px; }
+.footer .flinks a { color: #64748b; text-decoration: none; font-size: 13px; }
+.footer .flinks a:hover { color: #1a73e8; }
+
+@media (max-width: 768px) {
+  .main { flex-direction: column; padding: 0 16px; }
+  .sidebar { width: 100%; position: static; }
+  .content { padding: 24px 20px; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="/shop" class="logo">&#x1f6d2; WZZ严选</a>
+  <a href="/shop">商城首页</a>
+  <a href="/order/my">我的订单</a>
+  <a href="/info" class="back-link">服务中心</a>
+</div>
+
+<div class="main">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="s-title">服务中心</div>
+  <a th:class="${section == 'about'} ? 'active' : ''" href="/info?section=about">关于我们</a>
+  <a th:class="${section == 'help'} ? 'active' : ''" href="/info?section=help">帮助中心</a>
+  <a th:class="${section == 'service'} ? 'active' : ''" href="/info?section=service">售后服务</a>
+  <a th:class="${section == 'delivery'} ? 'active' : ''" href="/info?section=delivery">配送说明</a>
+  <a th:class="${section == 'contact'} ? 'active' : ''" href="/info?section=contact">联系我们</a>
+  <a th:class="${section == 'terms'} ? 'active' : ''" href="/info?section=terms">用户协议</a>
+  <a th:class="${section == 'privacy'} ? 'active' : ''" href="/info?section=privacy">隐私政策</a>
+  <div class="contact-box">
+    <div class="c-label">&#x260e; 客服热线</div>
+    <div class="c-value">400-888-6789</div>
+    <div class="c-label" style="margin-top:8px;">&#x1f4e7; 客服邮箱</div>
+    <div class="c-value">service@wzz.com</div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:8px;">工作日 9:00 - 21:00</div>
+  </div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+<!-- ============= 关于我们 ============= -->
+<div th:class="'sec' + (${section == 'about'} ? ' active' : '')">
+  <h1>&#x1f3e0; 关于我们</h1>
+  <div class="update-date">最后更新：2026年7月</div>
+  <p>WZZ严选（WZZ）是一家专注于品质生活的综合性在线购物平台。我们致力于为消费者提供优质、实惠、便捷的购物体验，让每一次点击都物超所值。</p>
+
+  <h2>&#x1f3c6; 我们的使命</h2>
+  <div class="highlight-box">
+    让每一个人都能以最实惠的价格，买到最优质的商品。我们坚持正品行货、品质保证，用心服务每一位顾客。
+  </div>
+
+  <h2>&#x1f4ca; 平台优势</h2>
+  <ul>
+    <li><strong>正品保障：</strong>所有商品均来自正规渠道，假一赔十</li>
+    <li><strong>价格实惠：</strong>源头直供，去除中间环节，让利消费者</li>
+    <li><strong>极速配送：</strong>同城当日达，全国次日达（部分地区）</li>
+    <li><strong>无忧售后：</strong>7天无理由退换，30天质量问题包换</li>
+    <li><strong>专属客服：</strong>一对一专属客服，全程跟进服务</li>
+  </ul>
+
+  <h2>&#x1f30d; 联系我们</h2>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4cd; 公司地址</div>
+      <div class="cc-value">上海市浦东新区张江高科技园区</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x260e; 客服热线</div>
+      <div class="cc-value">400-888-6789</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4e7; 邮箱</div>
+      <div class="cc-value">service@wzz.com</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4ac; 微信服务号</div>
+      <div class="cc-value">WZZ严选WZZ</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============= 帮助中心 ============= -->
+<div th:class="'sec' + (${section == 'help'} ? ' active' : '')">
+  <h1>&#x2753; 帮助中心</h1>
+  <div class="update-date">最后更新：2026年7月</div>
+
+  <h2>&#x1f4e6; 如何下单？</h2>
+  <ol>
+    <li>浏览商城，找到心仪的商品，点击进入商品详情页</li>
+    <li>确认商品信息、价格、数量后，点击「立即购买」或「加入购物车」</li>
+    <li>填写收货信息（收货人、联系电话、收货地址），点击「提交订单」</li>
+    <li>订单提交成功后，可在「我的订单」中查看订单状态</li>
+  </ol>
+
+  <h2>&#x1f504; 如何申请退货？</h2>
+  <ol>
+    <li>进入「我的订单」，找到已签收的订单</li>
+    <li>点击「申请退货」，填写退货原因和详细说明</li>
+    <li>提交后等待客服审核（通常1-2个工作日）</li>
+    <li>审核通过后，我们将安排上门取件</li>
+    <li>收到退货商品后，退款将在3-5个工作日内原路返回</li>
+  </ol>
+
+  <h2>&#x1f50d; 如何搜索商品？</h2>
+  <p>在商城顶部搜索框中输入关键词（商品名称、描述、规格等），点击搜索按钮即可。您也可以使用分类筛选功能，按类别浏览商品。</p>
+
+  <h2>&#x1f4b3; 支付方式</h2>
+  <p>目前支持以下支付方式：</p>
+  <ul>
+    <li>微信支付</li>
+    <li>支付宝</li>
+    <li>银联在线</li>
+    <li>银行转账</li>
+  </ul>
+</div>
+
+<!-- ============= 售后服务 ============= -->
+<div th:class="'sec' + (${section == 'service'} ? ' active' : '')">
+  <h1>&#x1f6e1;&#xfe0f; 售后服务</h1>
+  <div class="update-date">最后更新：2026年7月</div>
+
+  <h2>&#x1f4a1; 退换货政策</h2>
+  <table>
+    <tr>
+      <th>类型</th>
+      <th>条件</th>
+      <th>期限</th>
+      <th>费用</th>
+    </tr>
+    <tr>
+      <td>七天无理由退货</td>
+      <td>商品完好、不影响二次销售</td>
+      <td>签收后7天内</td>
+      <td>买家承担运费</td>
+    </tr>
+    <tr>
+      <td>质量问题退货</td>
+      <td>经客服确认存在质量问题</td>
+      <td>签收后30天内</td>
+      <td>平台承担运费</td>
+    </tr>
+    <tr>
+      <td>发错/漏发</td>
+      <td>与订单商品不一致</td>
+      <td>签收后7天内</td>
+      <td>平台承担运费</td>
+    </tr>
+    <tr>
+      <td>保修服务</td>
+      <td>非人为损坏</td>
+      <td>按商品保修期</td>
+      <td>免费维修</td>
+    </tr>
+  </table>
+
+  <div class="highlight-box orange">
+    <strong>&#x26a0;&#xfe0f; 温馨提示：</strong>退货前请确保商品及配件完好，附上所有赠品。食品、内衣等特殊商品不支持无理由退货。
+  </div>
+
+  <h2>&#x1f4e8; 退货流程</h2>
+  <ol>
+    <li>在「我的订单」中提交退货申请</li>
+    <li>客服审核（1-2个工作日）</li>
+    <li>审核通过后上门取件或自行寄回</li>
+    <li>仓库验收（1-2个工作日）</li>
+    <li>退款原路返回（3-5个工作日）</li>
+  </ol>
+</div>
+
+<!-- ============= 配送说明 ============= -->
+<div th:class="'sec' + (${section == 'delivery'} ? ' active' : '')">
+  <h1>&#x1f69a; 配送说明</h1>
+  <div class="update-date">最后更新：2026年7月</div>
+
+  <h2>&#x1f3ed; 配送范围</h2>
+  <p>我们的配送覆盖全国所有省、自治区、直辖市（含港澳台）。部分地区因交通原因可能延长配送时间，敬请谅解。</p>
+
+  <h2>&#x1f551; 配送时效</h2>
+  <table>
+    <tr>
+      <th>配送方式</th>
+      <th>区域</th>
+      <th>预计时效</th>
+    </tr>
+    <tr>
+      <td>极速达</td>
+      <td>一线城市主城区</td>
+      <td>当日达（12:00前下单）</td>
+    </tr>
+    <tr>
+      <td>标准配送</td>
+      <td>全国大部分地区</td>
+      <td>2-3个工作日</td>
+    </tr>
+    <tr>
+      <td>偏远地区</td>
+      <td>新疆、西藏、青海等</td>
+      <td>5-7个工作日</td>
+    </tr>
+  </table>
+
+  <h2>&#x1f4b0; 运费说明</h2>
+  <ul>
+    <li>单笔订单满 <strong>¥99</strong> 免运费</li>
+    <li>未满¥99，标准运费 <strong>¥10</strong></li>
+    <li>偏远地区另计，系统自动计算</li>
+  </ul>
+
+  <div class="highlight-box green">
+    <strong>&#x1f389; 会员福利：</strong>注册即享首单包邮！每日精选商品限时折扣，更多优惠等您发现。
+  </div>
+</div>
+
+<!-- ============= 联系我们 ============= -->
+<div th:class="'sec' + (${section == 'contact'} ? ' active' : '')">
+  <h1>&#x1f4de; 联系我们</h1>
+  <div class="update-date">欢迎随时与我们取得联系</div>
+
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="cc-label">&#x260e; 客服热线</div>
+      <div class="cc-value" style="font-size:20px;">400-888-6789</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">工作日 9:00 - 21:00</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4e7; 电子邮箱</div>
+      <div class="cc-value">service@wzz.com</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">24小时内回复</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4ac; 微信公众号</div>
+      <div class="cc-value">WZZ严选WZZ</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">在线客服即时沟通</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4cd; 公司地址</div>
+      <div class="cc-value" style="font-size:14px;">上海市浦东新区张江高科技园区</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">邮编：200120</div>
+    </div>
+  </div>
+
+  <h2>&#x1f4ad; 在线客服</h2>
+  <div class="highlight-box">
+    您也可以在商城页面点击「联系我们」按钮，或通过订单详情页与在线客服实时沟通。我们的客服团队将竭诚为您服务！
+  </div>
+</div>
+
+<!-- ============= 用户协议 ============= -->
+<div th:class="'sec' + (${section == 'terms'} ? ' active' : '')">
+  <h1>&#x1f4dc; 用户协议</h1>
+  <div class="update-date">最后更新：2026年7月</div>
+
+  <p>欢迎您使用WZZ严选（WZZ）平台服务。请您仔细阅读本协议的全部内容。使用本平台即表示您同意接受本协议的约束。</p>
+
+  <h2>一、账号管理</h2>
+  <p>用户注册成功后，应妥善保管账号和密码。因用户原因导致账号被盗或信息泄露的，由用户自行承担相应责任。</p>
+
+  <h2>二、商品信息</h2>
+  <p>本平台展示的商品信息（包括价格、库存、描述等）仅供用户参考。下单后如遇商品缺货或价格变动，平台将及时与用户沟通协调处理。</p>
+
+  <h2>三、订单成立</h2>
+  <p>用户提交订单并完成支付后，视为订单正式成立。平台有权在发现订单信息异常（如价格错误、库存不足等）时取消订单并全额退款。</p>
+
+  <h2>四、配送与验收</h2>
+  <p>用户应在签收商品时检查商品外观、数量等。如发现异常，可当场拒收或联系客服处理。签收后视为对商品外观和数量的认可。</p>
+
+  <h2>五、售后服务</h2>
+  <p>本平台提供完善的售后服务，具体政策以「售后服务」页面为准。用户在申请售后时应提供真实、完整的信息。</p>
+
+  <h2>六、免责声明</h2>
+  <p>因不可抗力（自然灾害、疫情、政府行为等）导致服务中断或延迟的，平台不承担违约责任。本平台为演示用途，不提供真实交易服务。</p>
+</div>
+
+<!-- ============= 隐私政策 ============= -->
+<div th:class="'sec' + (${section == 'privacy'} ? ' active' : '')">
+  <h1>&#x1f512; 隐私政策</h1>
+  <div class="update-date">最后更新：2026年7月</div>
+
+  <p>WZZ严选（WZZ）高度重视用户隐私保护。本政策说明了我们如何收集、使用和保护您的个人信息。</p>
+
+  <h2>一、信息收集</h2>
+  <p>我们仅收集您主动提供的信息，包括：</p>
+  <ul>
+    <li>注册账号时提供的用户名、密码、联系方式</li>
+    <li>下单时提供的收货人姓名、联系电话、收货地址</li>
+    <li>您主动提交的评价内容</li>
+  </ul>
+
+  <h2>二、信息使用</h2>
+  <p>我们收集的信息仅用于：</p>
+  <ul>
+    <li>处理您的订单和配送需求</li>
+    <li>改善和优化平台服务</li>
+    <li>客户服务和售后支持</li>
+  </ul>
+
+  <h2>三、信息保护</h2>
+  <div class="highlight-box green">
+    我们采用业界领先的加密技术和安全措施保护您的个人信息。您的密码经过加密存储，任何人都无法获取您的明文密码。
+  </div>
+
+  <h2>四、信息共享</h2>
+  <p>我们不会向任何第三方出售或共享您的个人信息。仅在以下情况可能共享：</p>
+  <ul>
+    <li>法律法规要求</li>
+    <li>为完成配送服务（向物流公司提供地址信息）</li>
+    <li>用户明确同意</li>
+  </ul>
+
+  <h2>五、联系我们</h2>
+  <p>如您对隐私政策有任何疑问，请联系我们的隐私保护专员：</p>
+  <div class="contact-grid" style="margin-top:12px;">
+    <div class="contact-card">
+      <div class="cc-label">&#x260e; 电话</div>
+      <div class="cc-value">400-888-6789</div>
+    </div>
+    <div class="contact-card">
+      <div class="cc-label">&#x1f4e7; 邮箱</div>
+      <div class="cc-value">privacy@wzz.com</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+  <div class="flinks">
+    <a href="/info?section=about">关于我们</a>
+    <a href="/info?section=help">帮助中心</a>
+    <a href="/info?section=service">售后服务</a>
+    <a href="/info?section=delivery">配送说明</a>
+    <a href="/info?section=contact">联系我们</a>
+    <a href="/info?section=terms">用户协议</a>
+    <a href="/info?section=privacy">隐私政策</a>
+  </div>
+  &copy; 2026 WZZ严选 WZZ &mdash; 品质保证 &middot; 极速配送 &middot; 正品行货
+</div>
+
+</body>
+</html>

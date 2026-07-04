@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+  background: #f5f5f7; color: #1e293b; padding: 28px 32px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: #2c3e50; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.page-h1 { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+
+.tbl-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 16px; overflow-x: auto; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px; }
+thead th { padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; background: #fafafa; white-space: nowrap; }
+tbody td { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid transparent; }
+.badge-已下单 { background: #edf2f7; color: #2c3e50; border-color: #e2e8f0; }
+.badge-已发货 { background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
+.badge-已签收 { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.badge-已取消 { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+.badge-退货中 { background: #fdf4ff; color: #c026d3; border-color: #f5d0fe; }
+.badge-已退货 { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; }
+.badge-拒绝退货 { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.return-reason-link { font-size: 12px; color: #2c3e50; cursor: pointer; border-bottom: 1px dashed #2c3e50; }
+.return-reason-link:hover { color: #dc2626; border-color: #dc2626; }
+
+.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; font-family: inherit; background: #fff; color: #475569; transition: all 0.2s; text-decoration: none; }
+.btn-sm:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.04); text-decoration: none; }
+.btn-sm.blue { background: #edf2f7; color: #2c3e50; border-color: #e2e8f0; }
+.btn-sm.blue:hover { background: #f2f4f7; }
+.btn-sm.orange { background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
+.btn-sm.orange:hover { background: #fed7aa; }
+.btn-sm.green { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.btn-sm.green:hover { background: #bbf7d0; }
+.btn-sm.grey { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+.btn-sm.pink { background: #fdf4ff; color: #c026d3; border-color: #f5d0fe; }
+.btn-sm.pink:hover { background: #f5d0fe; }
+.btn-sm.red { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.btn-sm.red:hover { background: #fecaca; }
+.btn-sm.detail { background: #f8fafc; color: #475569; }
+.btn-sm.detail:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+.empty-state { text-align: center; padding: 60px 24px; }
+.empty-state .icon { font-size: 36px; color: #cbd5e1; margin-bottom: 12px; }
+.empty-state .text { font-size: 15px; color: #94a3b8; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 9999; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #fff; border-radius: 10px; padding: 28px; max-width: 460px; width: 90%; box-shadow: 0 16px 48px rgba(0,0,0,0.15); animation: modalIn 0.15s ease; }
+@keyframes modalIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-box h3 { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 14px; }
+.modal-box .reason-text { font-size: 14px; color: #334155; padding: 12px 14px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 6px; margin-bottom: 16px; line-height: 1.6; }
+.modal-box .modal-form label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+.modal-box .modal-form textarea { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; font-family: inherit; resize: vertical; min-height: 80px; outline: none; }
+.modal-box .modal-form textarea:focus { border-color: #2c3e50; box-shadow: 0 0 0 3px rgba(44,62,80,0.08); }
+.modal-box .modal-actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+.modal-box .modal-actions button { padding: 8px 20px; border: none; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<div class="page-h1">&#x1f4ca; 订单管理</div>
+<p class="page-sub">查看和管理所有订单，包括退货申请</p>
+
+<div class="tbl-card" th:if="${orders != null and not orders.isEmpty()}">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>用户名</th>
+        <th>金额</th>
+        <th>状态</th>
+        <th>下单时间</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="order : ${orders}">
+        <td th:text="${order.id}">1</td>
+        <td th:text="${#ctx.getVariable('user_' + order.id)?.username}">用户</td>
+        <td style="color:#e60012;font-weight:600;">¥<span th:text="${order.totalAmount}">金额</span></td>
+        <td>
+          <span class="badge" th:class="'badge badge-' + ${order.status}" th:text="${order.status}">已下单</span>
+          <!-- 退货原因查看 -->
+          <div th:if="${order.returnReason != null}" style="margin-top:4px;">
+            <span class="return-reason-link" th:data-reason="${order.returnReason}" onclick="showReturnReason(this)">查看退货原因</span>
+          </div>
+        </td>
+        <td th:text="${order.createTime}" style="font-size:12px;color:#94a3b8;">时间</td>
+        <td>
+          <!-- 常规状态操作 -->
+          <a class="btn-sm blue" th:href="@{/order/updateStatus(id=${order.id},status='已下单')}">已下单</a>
+          <a class="btn-sm orange" th:href="@{/order/updateStatus(id=${order.id},status='已发货')}">已发货</a>
+          <a class="btn-sm green" th:href="@{/order/updateStatus(id=${order.id},status='已签收')}">已签收</a>
+          <a class="btn-sm grey" th:href="@{/order/updateStatus(id=${order.id},status='已取消')}">已取消</a>
+
+          <!-- 退货处理（退货中状态下显示） -->
+          <th:block th:if="${order.status == '退货中'}">
+            <a class="btn-sm pink" th:href="@{/order/handleReturn(id=${order.id},action='approve')}" onclick="return confirm('同意退货？')">同意退货</a>
+            <a class="btn-sm red" th:data-id="${order.id}" onclick="showRejectModal(this)">拒绝退货</a>
+          </th:block>
+
+          <a class="btn-sm detail" th:href="@{/order/detail/{id}(id=${order.id})}" target="_top">详情</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="empty-state" th:if="${orders == null or orders.isEmpty()}">
+  <div class="icon">&#x1F4CB;</div>
+  <div class="text">暂无订单数据</div>
+</div>
+
+<!-- 退货原因查看弹窗 -->
+<div class="modal-overlay" id="reasonModal">
+  <div class="modal-box">
+    <h3>退货原因</h3>
+    <div class="reason-text" id="reasonText"></div>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('reasonModal').classList.remove('show')" style="background:#f1f5f9;color:#475569;">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 拒绝退货弹窗 -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal-box">
+    <h3>拒绝退货</h3>
+    <p style="font-size:14px;color:#64748b;margin-bottom:16px;">请输入拒绝退货的原因：</p>
+    <div class="modal-form">
+      <label>拒绝原因</label>
+      <textarea id="rejectReply" placeholder="请输入拒绝退货的理由..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="document.getElementById('rejectModal').classList.remove('show')" style="background:#f1f5f9;color:#475569;">取消</button>
+      <button id="rejectBtn" onclick="doReject()" style="background:#dc2626;color:#fff;">确认拒绝</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showReturnReason(el) {
+  document.getElementById('reasonText').textContent = el.getAttribute('data-reason');
+  document.getElementById('reasonModal').classList.add('show');
+}
+
+var rejectOrderId = null;
+function showRejectModal(el) {
+  rejectOrderId = el.getAttribute('data-id');
+  document.getElementById('rejectReply').value = '';
+  document.getElementById('rejectModal').classList.add('show');
+}
+
+function doReject() {
+  if (!rejectOrderId) return;
+  var reply = encodeURIComponent(document.getElementById('rejectReply').value.trim() || '退货申请未通过');
+  window.location.href = '/order/handleReturn?id=' + rejectOrderId + '&action=reject&reply=' + reply;
+}
+</script>
+
+</body>
+</html>

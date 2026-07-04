@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>商品管理 - WZZ严选</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+  background: #f5f5f7; color: #1e293b; padding: 28px 32px;
+  -webkit-font-smoothing: antialiased;
+}
+.page-h1 { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; margin-bottom: 4px; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.toolbar .left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.search-form { display: flex; align-items: center; gap: 8px; }
+.search-form input { padding: 9px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: inherit; outline: none; width: 200px; transition: border-color 0.2s, box-shadow 0.2s; }
+.search-form input:focus { border-color: #2c3e50; box-shadow: 0 0 0 3px rgba(44,62,80,0.1); }
+.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; font-family: inherit; background: #fff; color: #475569; transition: all 0.2s; }
+.btn-sm:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+.btn-sm.primary { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+.btn-sm.primary:hover { background: #1a252f; }
+.btn-sm.success { background: #16a34a; color: #fff; border-color: #16a34a; }
+.btn-sm.success:hover { background: #15803d; }
+.btn-sm.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+.btn-sm.danger:hover { background: #b91c1c; }
+.btn-sm.outline-primary { border-color: #2c3e50; color: #2c3e50; }
+.btn-sm.outline-primary:hover { background: #edf2f7; }
+
+.tbl-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th { padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; background: #fafafa; white-space: nowrap; }
+tbody td { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+
+.p-name { font-weight: 500; color: #0f172a; }
+.p-code { color: #94a3b8; font-size: 12px; }
+.p-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: #e2e8f0; display: block; }
+.price { font-weight: 600; color: #0f172a; white-space: nowrap; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; border: 1px solid transparent; }
+.tag-hot { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.tag-new { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+
+.filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.filters select { padding: 7px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; color: #334155; outline: none; }
+
+.page-nums { display: flex; gap: 4px; align-items: center; padding: 16px 18px; justify-content: center; }
+.page-nums .btn-page { display: inline-flex; align-items: center; justify-content: center; padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none; color: #475569; background: #fff; transition: all 0.15s; }
+.page-nums .btn-page:hover { border-color: #2c3e50; color: #2c3e50; }
+.page-nums .btn-page.current { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+.page-nums .btn-page.disabled { color: #cbd5e1; cursor: default; pointer-events: none; }
+
+.empty-state { text-align: center; padding: 60px 24px; }
+.empty-state .icon { font-size: 36px; color: #cbd5e1; margin-bottom: 12px; }
+.empty-state .text { font-size: 15px; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<h1 class="page-h1">&#x2B24; 商品管理</h1>
+
+<div class="toolbar">
+  <div class="left">
+    <a class="btn-sm primary" href="/product/add" target="contentFrame">+ 添加商品</a>
+  </div>
+</div>
+
+<form class="search-form" method="get" action="/product/list" target="contentFrame" style="margin-bottom:16px;">
+  <input type="text" name="name" th:value="${name}" placeholder="搜索商品名称..." />
+  <select name="catId">
+    <option value="">全部分类</option>
+    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${catId != null and catId == cat.id}"></option>
+  </select>
+  <button type="submit" class="btn-sm">搜索</button>
+</form>
+
+<div class="tbl-card" th:if="${pageInfo != null and pageInfo.list != null and not pageInfo.list.isEmpty()}">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:50px;"></th>
+        <th>名称</th>
+        <th>编号</th>
+        <th>价格</th>
+        <th>分类</th>
+        <th>标记</th>
+        <th style="width:200px;">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${pageInfo.list}">
+        <td>
+          <img class="p-img" th:src="${p.photoUrl}" th:alt="${p.name}"
+               onerror="this.style.display='none';this.parentElement.innerHTML='<span style=font-size:20px;line-height:40px;color:#94a3b8;>📦</span>';" />
+        </td>
+        <td class="p-name" th:text="${p.name}">商品名称</td>
+        <td class="p-code" th:text="${p.code}">CODE-001</td>
+        <td class="price" th:text="'¥' + ${p.displayPrice != null ? p.displayPrice : p.price}">¥0.00</td>
+        <td th:text="${p.catId}">分类</td>
+        <td>
+          <span th:if="${p.isHot == 1}" class="tag tag-hot">热门</span>
+          <span th:if="${p.isNew == 1}" class="tag tag-new">新品</span>
+          <span th:unless="${p.isHot == 1 or p.isNew == 1}" style="color:#cbd5e1;font-size:12px;">-</span>
+        </td>
+        <td>
+          <a class="btn-sm outline-primary" th:href="@{/product/detail/{id}(id=${p.id})}" target="_top">查看</a>
+          <a class="btn-sm" th:href="@{/product/edit/{id}(id=${p.id})}" target="contentFrame">编辑</a>
+          <a class="btn-sm danger" th:href="@{/product/delete/{id}(id=${p.id})}" onclick="return confirm('确定要删除该商品吗？')">删除</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="page-nums">
+    <a th:class="'btn-page' + (${pageInfo.isFirstPage} ? ' disabled' : '')" th:href="@{/product/list(name=${name},catId=${catId},pageSize=${pageInfo.pageSize},pageNum=1)}">&#x25C0;&#x25C0;</a>
+    <a th:class="'btn-page' + (${pageInfo.isFirstPage} ? ' disabled' : '')" th:href="@{/product/list(name=${name},catId=${catId},pageSize=${pageInfo.pageSize},pageNum=${pageInfo.prePage})}">&#x25C0;</a>
+    <span class="btn-page current" th:text="${pageInfo.pageNum}">1</span>
+    <a th:class="'btn-page' + (${pageInfo.isLastPage} ? ' disabled' : '')" th:href="@{/product/list(name=${name},catId=${catId},pageSize=${pageInfo.pageSize},pageNum=${pageInfo.nextPage})}">&#x25B6;</a>
+    <a th:class="'btn-page' + (${pageInfo.isLastPage} ? ' disabled' : '')" th:href="@{/product/list(name=${name},catId=${catId},pageSize=${pageInfo.pageSize},pageNum=${pageInfo.pages})}">&#x25B6;&#x25B6;</a>
+  </div>
+</div>
+
+<div class="empty-state" th:unless="${pageInfo != null and pageInfo.list != null and not pageInfo.list.isEmpty()}">
+  <div class="icon">&#x1F4E6;</div>
+  <div class="text">暂无商品数据</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>申请退货 - WZZ严选</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; background: #f1f5f9; color: #334155; min-height: 100vh; }
+
+.top-bar { display: flex; align-items: center; gap: 12px; padding: 16px 32px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.top-bar a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #64748b; text-decoration: none; padding: 7px 16px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; }
+.top-bar a:hover { background: #f1f5f9; color: #1a73e8; border-color: #1a73e8; }
+
+.main { max-width: 720px; margin: 0 auto; padding: 40px 20px; }
+.page-title { font-size: 22px; font-weight: 700; color: #1e293b; margin-bottom: 24px; }
+
+.card { background: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.card-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+
+.order-summary { display: flex; gap: 16px; align-items: center; }
+.order-summary .info { flex: 1; }
+.order-summary .info .oid { font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+.order-summary .info .meta { font-size: 13px; color: #94a3b8; }
+.order-summary .amount { font-size: 22px; font-weight: 800; color: #e60012; }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+.form-group .required { color: #e60012; }
+.form-group textarea { width: 100%; padding: 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; color: #334155; background: #f8fafc; outline: none; resize: vertical; min-height: 140px; font-family: inherit; transition: all 0.25s; }
+.form-group textarea:focus { border-color: #1a73e8; background: #fff; box-shadow: 0 0 0 4px rgba(26,115,232,0.08); }
+.form-group .tip { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+.form-group.error textarea { border-color: #e60012; background: #fef2f2; }
+.form-group .err-msg { display: none; font-size: 12px; color: #e60012; margin-top: 4px; }
+.form-group.error .err-msg { display: block; }
+
+.reason-options { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.reason-tag { padding: 8px 16px; border: 1.5px solid #e2e8f0; border-radius: 20px; font-size: 13px; color: #475569; cursor: pointer; background: #f8fafc; transition: all 0.2s; }
+.reason-tag:hover { border-color: #e60012; color: #e60012; background: #fef2f2; }
+.reason-tag.active { border-color: #e60012; color: #fff; background: #e60012; }
+
+.btn-row { display: flex; gap: 14px; margin-top: 24px; }
+.btn { padding: 14px 32px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-back { background: #f1f5f9; color: #475569; }
+.btn-back:hover { background: #e2e8f0; }
+.btn-submit { background: linear-gradient(135deg, #e60012, #cc0010); color: #fff; flex: 1; }
+.btn-submit:hover { background: linear-gradient(135deg, #cc0010, #b3000e); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(230,0,18,0.35); }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 50%, 90% { transform: translateX(-6px); }
+  30%, 70% { transform: translateX(6px); }
+}
+.shake { animation: shake 0.5s ease; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="/order/my">我的订单</a>
+  <a href="/shop">商城首页</a>
+</div>
+
+<div class="main" th:if="${order != null}">
+  <div class="page-title">&#x1f504; 申请退货</div>
+
+  <div class="card">
+    <div class="card-title">订单信息</div>
+    <div class="order-summary">
+      <div class="info">
+        <div class="oid">订单号：<span th:text="${order.id}">1001</span></div>
+        <div class="meta" th:text="${order.createTime}">下单时间</div>
+      </div>
+      <div class="amount">¥<span th:text="${order.totalAmount}">总额</span></div>
+    </div>
+  </div>
+
+  <form action="/order/returnRequest" method="post" onsubmit="return validateForm()">
+    <input type="hidden" name="id" th:value="${order.id}" />
+
+    <div class="card" id="reasonCard">
+      <div class="card-title">退货原因 <span style="font-size:12px;color:#e60012;font-weight:400;">*必填</span></div>
+
+      <div class="reason-options">
+        <span class="reason-tag" onclick="selectReason(this, '商品与描述不符')">商品与描述不符</span>
+        <span class="reason-tag" onclick="selectReason(this, '质量问题')">质量问题</span>
+        <span class="reason-tag" onclick="selectReason(this, '发错/漏发商品')">发错/漏发商品</span>
+        <span class="reason-tag" onclick="selectReason(this, '不想要了')">不想要了</span>
+        <span class="reason-tag" onclick="selectReason(this, '商品损坏')">商品损坏</span>
+        <span class="reason-tag" onclick="selectReason(this, '其他原因')">其他原因</span>
+      </div>
+
+      <div class="form-group" id="fgReason">
+        <label>详细说明 <span class="required">*</span></label>
+        <textarea name="reason" id="reason" placeholder="请详细描述退货原因，例如：收到的商品存在XX问题，希望退货退款..." th:text="${order.returnReason}"></textarea>
+        <div class="tip">请如实填写，便于客服快速处理您的申请</div>
+        <div class="err-msg">请填写退货原因</div>
+      </div>
+
+      <div style="padding:14px 18px;background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;font-size:13px;color:#166534;">
+        &#x1f6a7; 退货说明：<br>
+        1. 请确保商品及配件完好，不影响二次销售<br>
+        2. 退货审核通过后，我们将安排上门取件<br>
+        3. 退款将在收到退货商品后3-5个工作日原路退回
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <a href="/order/my" class="btn btn-back">&#x2190; 返回</a>
+      <button type="submit" class="btn btn-submit">&#x1f4e4; 提交申请</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function selectReason(el, text) {
+  document.querySelectorAll('.reason-tag').forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('reason').value = text;
+  document.getElementById('fgReason').classList.remove('error');
+}
+
+function validateForm() {
+  var reason = document.getElementById('reason').value.trim();
+  var valid = true;
+  if (!reason) {
+    document.getElementById('fgReason').classList.add('error');
+    valid = false;
+  } else {
+    document.getElementById('fgReason').classList.remove('error');
+  }
+  if (!valid) {
+    var card = document.getElementById('reasonCard');
+    card.classList.add('shake');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function() { card.classList.remove('shake'); }, 600);
+    return false;
+  }
+  return true;
+}
+</script>
+
+</body>
+</html>

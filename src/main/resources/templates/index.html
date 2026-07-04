@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WZZ - 管理后台</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f0f2f5; color: #2c3e50;
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Top Header Bar ===== */
+.header-bar {
+  display: flex; align-items: center; height: 52px; flex-shrink: 0;
+  background: #fff; border-bottom: 1px solid #e8eaed;
+  padding: 0 16px; gap: 2px;
+  animation: slideDown 0.35s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.header-bar .brand {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px 0 4px; margin-right: 8px;
+  border-right: 1px solid #e8eaed; height: 28px;
+}
+
+.header-bar .brand-dot {
+  width: 20px; height: 20px; border-radius: 5px;
+  background: #2c3e50; flex-shrink: 0;
+}
+
+.header-bar .brand-name {
+  font-size: 14px; font-weight: 700; color: #2c3e50;
+  letter-spacing: 1px;
+}
+
+.header-bar .nav-list {
+  display: flex; align-items: center; gap: 1px; flex: 1;
+  overflow-x: auto;
+}
+
+.header-bar .nav-item {
+  display: inline-flex; align-items: center;
+  padding: 7px 14px; font-size: 13px; font-weight: 500;
+  color: #5a6a7a; text-decoration: none; border-radius: 6px;
+  transition: all 0.2s; white-space: nowrap; cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+.header-bar .nav-item:hover { background: #f0f2f5; color: #2c3e50; }
+
+.header-bar .nav-item.active {
+  background: #2c3e50; color: #fff; font-weight: 500;
+}
+
+.header-bar .right-group {
+  display: flex; align-items: center; gap: 4px;
+  margin-left: auto; flex-shrink: 0;
+}
+
+.header-bar .right-group .btn-icon {
+  width: 32px; height: 32px; border-radius: 6px; border: none;
+  background: transparent; color: #7a8a9a; font-size: 14px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+
+.header-bar .right-group .btn-icon:hover { background: #f0f2f5; color: #2c3e50; }
+
+.header-bar .user-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 6px; border-radius: 6px;
+  background: #f0f2f5; color: #2c3e50; font-size: 12px; font-weight: 500;
+  cursor: default; margin-left: 4px;
+}
+
+/* ===== Search ===== */
+.search-box {
+  display: none; align-items: center; gap: 6px;
+}
+.search-box.show { display: flex; animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.search-box input {
+  width: 180px; padding: 5px 10px; border: 1px solid #d0d5dd;
+  border-radius: 6px; font-size: 13px; font-family: inherit;
+  outline: none; background: #f8f9fa; color: #2c3e50;
+}
+
+.search-box input:focus {
+  border-color: #2c3e50; background: #fff;
+}
+
+.search-box .close-btn {
+  width: 24px; height: 24px; border: none; border-radius: 4px;
+  background: transparent; color: #7a8a9a; cursor: pointer;
+  font-size: 13px; display: flex; align-items: center; justify-content: center;
+}
+.search-box .close-btn:hover { background: #f0f2f5; color: #2c3e50; }
+
+/* ===== Main IFrame ===== */
+.main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+
+.content-frame { flex: 1; width: 100%; border: none; background: #f0f2f5; }
+
+.loading-overlay {
+  position: absolute; inset: 0; background: #f0f2f5; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.35s ease;
+}
+.loading-overlay.hidden { opacity: 0; pointer-events: none; }
+
+.loading-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid #e8eaed; border-top-color: #2c3e50;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Dark Mode ===== */
+body.dark { background: #1a1d23; color: #c8cdd3; }
+body.dark .header-bar { background: #262a32; border-color: #353a45; }
+body.dark .header-bar .brand { border-color: #353a45; }
+body.dark .header-bar .brand-name { color: #c8cdd3; }
+body.dark .header-bar .nav-item { color: #7a8a9a; }
+body.dark .header-bar .nav-item:hover { background: #353a45; color: #c8cdd3; }
+body.dark .header-bar .nav-item.active { background: #2c3e50; color: #fff; }
+body.dark .header-bar .btn-icon { color: #7a8a9a; }
+body.dark .header-bar .btn-icon:hover { background: #353a45; color: #c8cdd3; }
+body.dark .header-bar .user-badge { background: #353a45; color: #c8cdd3; }
+body.dark .content-frame { background: #1a1d23; }
+body.dark .loading-overlay { background: #1a1d23; }
+body.dark .search-box input { background: #353a45; color: #c8cdd3; border-color: #4a5060; }
+body.dark .search-box input:focus { border-color: #2c3e50; background: #262a32; }
+</style>
+</head>
+<body>
+
+<!-- ===== Header Bar ===== -->
+<div class="header-bar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">WZZ</span>
+  </div>
+
+  <div class="nav-list">
+    <a href="/welcome" target="contentFrame" class="nav-item active">控制台</a>
+    <a href="/product/list" target="contentFrame" class="nav-item">商品管理</a>
+    <a href="/order/manage" target="contentFrame" class="nav-item">订单管理</a>
+    <a href="/category/list" target="contentFrame" class="nav-item">分类管理</a>
+    <a href="/user/manage" target="contentFrame" class="nav-item">用户管理</a>
+    <a href="/review/manage" target="contentFrame" class="nav-item">评价管理</a>
+  </div>
+
+  <div class="right-group">
+    <div class="search-box" id="searchBox">
+      <input type="text" id="searchInput" placeholder="搜索..." onkeydown="if(event.key==='Enter')doSearch()" />
+      <button class="close-btn" onclick="toggleSearch()">✕</button>
+    </div>
+    <button class="btn-icon" title="搜索" onclick="toggleSearch()">🔍</button>
+    <button class="btn-icon" title="主题" id="themeBtn" onclick="toggleTheme()">☀</button>
+    <a href="/shop" target="_top" class="btn-icon" title="商城">←</a>
+    <form th:action="@{/logout}" method="post" target="_top" style="display:contents;">
+      <button class="btn-icon" title="退出" onclick="this.closest('form').submit()">↩</button>
+    </form>
+    <div class="user-badge">
+      <span sec:authentication="name" th:remove="tag">管理员</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="main-area">
+  <iframe class="content-frame" name="contentFrame" src="/welcome" onload="hideLoad()"></iframe>
+  <div class="loading-overlay" id="loadOverlay">
+    <div class="loading-spinner"></div>
+  </div>
+</div>
+
+<script>
+function hideLoad() {
+  var o = document.getElementById('loadOverlay');
+  if (o) o.classList.add('hidden');
+}
+
+document.querySelectorAll('.header-bar .nav-item[target="contentFrame"]').forEach(function(el) {
+  el.addEventListener('click', function() {
+    var o = document.getElementById('loadOverlay');
+    if (o) o.classList.remove('hidden');
+  });
+});
+
+document.querySelectorAll('.header-bar .nav-item[target="contentFrame"]').forEach(function(el) {
+  el.addEventListener('click', function() {
+    document.querySelectorAll('.header-bar .nav-item.active').forEach(function(a) { a.classList.remove('active'); });
+    this.classList.add('active');
+    var sb = document.getElementById('searchBox');
+    if (sb.classList.contains('show')) sb.classList.remove('show');
+  });
+});
+
+function toggleSearch() {
+  var sb = document.getElementById('searchBox');
+  sb.classList.toggle('show');
+  if (sb.classList.contains('show')) setTimeout(function() { document.getElementById('searchInput').focus(); }, 100);
+}
+
+function doSearch() {
+  var q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!q) return;
+  var found = false;
+  document.querySelectorAll('.header-bar .nav-item[target="contentFrame"]').forEach(function(el) {
+    if (el.textContent.toLowerCase().indexOf(q) !== -1) { el.click(); found = true; }
+  });
+  if (!found) {
+    var iframe = document.querySelector('.content-frame');
+    if (iframe && iframe.contentWindow) {
+      try { iframe.contentWindow.find(q); } catch(e) {}
+    }
+  }
+  document.getElementById('searchBox').classList.remove('show');
+  document.getElementById('searchInput').value = '';
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  var btn = document.getElementById('themeBtn');
+  btn.textContent = document.body.classList.contains('dark') ? '🌙' : '☀';
+  try { localStorage.setItem('wzz-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); } catch(e) {}
+}
+
+try {
+  if (localStorage.getItem('wzz-theme') === 'dark') toggleTheme();
+} catch(e) {}
+</script>
+</body>
+</html>

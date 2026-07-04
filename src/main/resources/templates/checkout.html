@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>结算 - WZZ严选</title>
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --purple: #2c3e50;
+  --purple-dark: #1a252f;
+  --purple-light: #718096;
+  --purple-bg: #edf2f7;
+  --white: #ffffff;
+  --text: #222222;
+  --text-secondary: #6a6a6a;
+  --text-tertiary: #999999;
+  --divider: #dddddd;
+  --surface: #f7f7f7;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+  --shadow-card: rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px, rgba(0,0,0,0.1) 0 4px 8px;
+  --shadow-card-hover: rgba(0,0,0,0.04) 0 0 0 1px, rgba(0,0,0,0.08) 0 4px 12px, rgba(0,0,0,0.12) 0 8px 24px;
+  --shadow-btn: 0 4px 14px rgba(44,62,80,0.35);
+  --shadow-focus: 0 0 0 4px rgba(44,62,80,0.12);
+  --font-stack: 'Airbnb Cereal VF', Circular, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--font-stack);
+  background: var(--white);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* ===== Keyframes ===== */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes bouncePop {
+  0%   { transform: scale(0.8); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes priceBounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.25); }
+  60%  { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.5; }
+  to   { transform: scale(4); opacity: 0; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 50%, 90% { transform: translateX(-6px); }
+  30%, 70% { transform: translateX(6px); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50%      { opacity: 1;   transform: scale(1); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ===== Top Navigation Bar ===== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 32px;
+  background: var(--white);
+  border-bottom: 1px solid var(--divider);
+  animation: fadeSlideDown 0.4s ease-out;
+}
+.top-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+.top-bar a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ===== Main Container ===== */
+.main {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+
+/* ===== Section Card ===== */
+.sec-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.3s ease;
+  animation: fadeSlideUp 0.5s ease-out both;
+}
+.sec-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+.sec-card:nth-child(1) { animation-delay: 0.05s; }
+.sec-card:nth-child(2) { animation-delay: 0.15s; }
+.sec-card:nth-child(3) { animation-delay: 0.25s; }
+
+.sec-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.sec-title .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--purple-bg);
+  color: var(--purple);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+/* ===== Product Item ===== */
+.item-row {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.item-img {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--surface);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  color: var(--text-tertiary);
+}
+.item-info { flex: 1; min-width: 0; }
+.item-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.item-code {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.discount-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--purple-bg);
+  color: var(--purple);
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.item-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+.item-price .current {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--purple);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: inline-block;
+}
+.item-price .original {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+  margin-top: 2px;
+}
+
+/* ===== Quantity Row ===== */
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+.qty-row label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.qty-row input[type="number"] {
+  width: 60px;
+  padding: 8px 10px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  outline: none;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--white);
+  transition: all 0.25s ease;
+  -moz-appearance: textfield;
+}
+.qty-row input[type="number"]::-webkit-inner-spin-button,
+.qty-row input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.qty-row input[type="number"]:focus {
+  border-color: var(--purple);
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
+}
+
+/* ===== Form Groups ===== */
+.form-group {
+  margin-bottom: 16px;
+}
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+  transition: color 0.3s ease;
+}
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--divider);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--white);
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.form-group input::placeholder {
+  color: var(--text-tertiary);
+}
+.form-group input:focus {
+  border-color: var(--purple);
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+.form-group .err-msg {
+  display: none;
+  font-size: 12px;
+  color: #dc2626;
+  margin-top: 4px;
+  padding-left: 2px;
+}
+
+/* Error state */
+.form-group.err input {
+  border-color: #dc2626;
+  background: #fef2f2;
+  animation: shake 0.45s ease;
+}
+.form-group.err .err-msg {
+  display: block;
+}
+.form-group.err label {
+  color: #dc2626;
+}
+
+/* ===== Summary ===== */
+.summary-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  animation: fadeSlideUp 0.4s ease-out both;
+}
+.summary-row:nth-child(1) { animation-delay: 0.05s; }
+.summary-row:nth-child(2) { animation-delay: 0.10s; }
+.summary-row:nth-child(3) { animation-delay: 0.15s; }
+.summary-row.tot {
+  border-top: 1px solid var(--divider);
+  padding-top: 16px;
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  animation-delay: 0.25s;
+}
+.summary-row.tot .label {
+  font-size: 15px;
+}
+.summary-row.tot .value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--purple);
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.summary-row .value-highlight {
+  color: var(--purple);
+  font-weight: 600;
+}
+.summary-row .free-ship {
+  color: #059669;
+  font-weight: 500;
+}
+
+/* ===== Button Row ===== */
+.btn-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 24px;
+  animation: fadeSlideUp 0.5s ease-out 0.35s both;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.btn-back {
+  background: var(--surface);
+  color: var(--text-secondary);
+  min-width: 120px;
+}
+.btn-back:hover {
+  background: #eeeeee;
+  color: var(--text);
+}
+.btn-pay {
+  background: var(--purple);
+  color: var(--white);
+  flex: 1;
+  letter-spacing: 0.3px;
+}
+.btn-pay:hover {
+  background: var(--purple-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-btn);
+}
+.btn-pay:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* ===== Loading Overlay ===== */
+.load-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.load-overlay.show {
+  display: flex;
+  animation: scaleIn 0.3s ease-out;
+}
+.load-overlay .lottie-load {
+  width: 72px;
+  height: 72px;
+}
+.load-overlay .load-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--purple);
+  margin-top: 16px;
+  letter-spacing: 0.3px;
+}
+.load-overlay .load-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.load-overlay .load-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--purple-light);
+  animation: pulseDot 1.2s ease infinite;
+}
+.load-overlay .load-dots span:nth-child(2) { animation-delay: 0.2s; }
+.load-overlay .load-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+/* ===== Success Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show {
+  display: flex;
+}
+.modal-box {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px 32px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  animation: bouncePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.modal-box .lottie-success {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+}
+.modal-box h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.modal-box p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+.modal-box .modal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 36px;
+  background: var(--purple);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  min-width: 140px;
+}
+.modal-box .modal-btn:hover {
+  background: var(--purple-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-btn);
+}
+.modal-box .modal-btn:active {
+  transform: scale(0.97);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .top-bar { padding: 12px 16px; }
+  .main { padding: 24px 12px 40px; }
+  .sec-card { padding: 20px 16px; }
+  .item-row { gap: 14px; }
+  .item-img { width: 64px; height: 64px; font-size: 28px; }
+  .item-name { font-size: 14px; }
+  .item-price .current { font-size: 18px; }
+  .btn-row { flex-direction: column; gap: 10px; }
+  .btn-back { min-width: auto; }
+  .modal-box { padding: 32px 24px 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Top Navigation ===== -->
+<div class="top-bar">
+  <a href="javascript:history.back()">← 返回</a>
+  <a href="/shop">← 继续购物</a>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="main">
+
+  <!-- Product Card -->
+  <div class="sec-card">
+    <div class="sec-title">
+      <span class="icon">📋</span>
+      订单商品
+    </div>
+    <div class="item-row">
+      <th:block th:if="${product.photoUrl != null}">
+        <img class="item-img" th:src="${product.photoUrl}" th:alt="${product.name}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="display:block;" />
+        <div class="item-img" style="display:none;">📦</div>
+      </th:block>
+      <div class="item-info">
+        <div class="item-name" th:text="${product.name}">商品名称</div>
+        <div class="item-code" th:text="'编号：' + ${product.code}">编号</div>
+        <th:block th:if="${product.discount != null and product.discount < 1.0}">
+          <span class="discount-tag">特惠商品</span>
+        </th:block>
+      </div>
+      <div class="item-price">
+        <th:block th:if="${product.discount != null and product.discount < 1.0}">
+          <span class="current" id="priceDisplay">¥<span th:text="${product.displayPrice}">0</span></span>
+          <div class="original">¥<span th:text="${product.price}">0</span></div>
+        </th:block>
+        <th:block th:unless="${product.discount != null and product.discount < 1.0}">
+          <span class="current" id="priceDisplay">¥<span th:text="${product.price}">0</span></span>
+        </th:block>
+      </div>
+    </div>
+    <div class="qty-row">
+      <label>数量</label>
+      <input type="number" id="qty" value="1" min="1" max="99" onchange="calcTotal(); bouncePrice()" />
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form action="/order/create" method="post" id="orderForm" onsubmit="return validateAndSubmit(event)">
+    <input type="hidden" name="productId" th:value="${product.id}" />
+    <input type="hidden" name="quantity" id="qtyHidden" value="1" />
+
+    <!-- Address Card -->
+    <div class="sec-card" id="addrCard">
+      <div class="sec-title">
+        <span class="icon">📍</span>
+        收货信息
+      </div>
+      <div class="form-group" id="fgName">
+        <label for="receiverName">收货人</label>
+        <input type="text" name="receiverName" id="receiverName" placeholder="请输入收货人姓名" autocomplete="name" />
+        <div class="err-msg" id="errName">请输入收货人姓名</div>
+      </div>
+      <div class="form-group" id="fgPhone">
+        <label for="receiverPhone">手机号</label>
+        <input type="tel" name="receiverPhone" id="receiverPhone" placeholder="请输入11位手机号码" autocomplete="tel" />
+        <div class="err-msg" id="errPhone">请输入11位手机号码</div>
+      </div>
+      <div class="form-group" id="fgAddr">
+        <label for="receiverAddress">收货地址</label>
+        <input type="text" name="receiverAddress" id="receiverAddress" placeholder="省 / 市 / 区 + 详细地址" autocomplete="street-address" />
+        <div class="err-msg" id="errAddr">请输入国内收货地址</div>
+      </div>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="sec-card">
+      <div class="sec-title">
+        <span class="icon">💰</span>
+        订单摘要
+      </div>
+      <div class="summary-inner">
+        <div class="summary-row">
+          <span>商品金额</span>
+          <span id="subtotal">¥0</span>
+        </div>
+        <div class="summary-row">
+          <span>运费</span>
+          <span class="free-ship">免运费</span>
+        </div>
+        <div class="summary-row">
+          <span>优惠</span>
+          <span id="discountInfo" class="value-highlight">-</span>
+        </div>
+        <div class="summary-row tot">
+          <span class="label">应付</span>
+          <span class="value" id="finalPrice">¥0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <a href="javascript:history.back()" class="btn btn-back">返回修改</a>
+      <button type="submit" class="btn btn-pay" id="payBtn">确认下单</button>
+    </div>
+  </form>
+
+</div>
+
+<!-- ===== Loading Overlay ===== -->
+<div class="load-overlay" id="loadingOverlay">
+  <div class="lottie-load" id="loadAnim"></div>
+  <p class="load-text">正在处理订单</p>
+  <div class="load-dots">
+    <span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- ===== Success Modal ===== -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <div class="lottie-success" id="successAnim"></div>
+    <h3>下单成功 🎉</h3>
+    <p>订单已提交，感谢您的购买</p>
+    <button class="modal-btn" onclick="location.href='/shop'">继续购物</button>
+  </div>
+</div>
+
+<script>
+/* ===== Price Calculation ===== */
+var unitPrice = /*[[${product.displayPrice}]]*/ 0;
+var origPrice = /*[[${product.price}]]*/ 0;
+
+function calcTotal() {
+  var qty = parseInt(document.getElementById('qty').value) || 1;
+  if (qty < 1) qty = 1;
+  if (qty > 99) qty = 99;
+  document.getElementById('qty').value = qty;
+  document.getElementById('qtyHidden').value = qty;
+
+  var sub = (unitPrice * qty);
+  document.getElementById('subtotal').textContent = '¥' + sub.toFixed(0);
+  document.getElementById('finalPrice').textContent = '¥' + sub.toFixed(0);
+
+  if (unitPrice < origPrice) {
+    document.getElementById('discountInfo').textContent = '省 ¥' + ((origPrice - unitPrice) * qty).toFixed(0);
+  } else {
+    document.getElementById('discountInfo').textContent = '暂无';
+  }
+}
+
+function bouncePrice() {
+  var el = document.getElementById('finalPrice');
+  var cur = document.getElementById('priceDisplay');
+  el.style.animation = 'none';
+  cur.style.animation = 'none';
+  void el.offsetWidth; // force reflow
+  void cur.offsetWidth;
+  el.style.animation = 'priceBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  cur.style.animation = 'priceBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+}
+
+calcTotal();
+
+/* ===== Form Validation ===== */
+function validateForm() {
+  var name = document.getElementById('receiverName').value.trim();
+  var phone = document.getElementById('receiverPhone').value.trim();
+  var address = document.getElementById('receiverAddress').value.trim();
+  var ok = true;
+
+  var gn = document.getElementById('fgName');
+  var gp = document.getElementById('fgPhone');
+  var ga = document.getElementById('fgAddr');
+  var en = document.getElementById('errName');
+  var ep = document.getElementById('errPhone');
+  var ea = document.getElementById('errAddr');
+
+  // Reset
+  gn.classList.remove('err');
+  gp.classList.remove('err');
+  ga.classList.remove('err');
+
+  if (!name) {
+    gn.classList.add('err');
+    en.textContent = '请输入收货人姓名';
+    ok = false;
+  } else if (/^\d+$/.test(name)) {
+    gn.classList.add('err');
+    en.textContent = '姓名不能为纯数字';
+    ok = false;
+  } else if (!/[\u4e00-\u9fa5a-zA-Z]/.test(name)) {
+    gn.classList.add('err');
+    en.textContent = '姓名须包含中文或英文';
+    ok = false;
+  }
+
+  if (!phone) {
+    gp.classList.add('err');
+    ep.textContent = '请输入手机号';
+    ok = false;
+  } else if (!/^1[3-9]\d{9}$/.test(phone)) {
+    gp.classList.add('err');
+    ep.textContent = '请输入正确的11位手机号';
+    ok = false;
+  }
+
+  if (!address) {
+    ga.classList.add('err');
+    ea.textContent = '请输入收货地址';
+    ok = false;
+  } else if (!/[\u7701\u5e02\u533a\u53bf\u8def\u8857]/.test(address)) {
+    ga.classList.add('err');
+    ea.textContent = '请输入详细地址（含省/市/区/路/街）';
+    ok = false;
+  }
+
+  return ok;
+}
+
+function validateAndSubmit(e) {
+  if (e) e.preventDefault();
+
+  if (!validateForm()) {
+    var card = document.getElementById('addrCard');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'shake 0.45s ease';
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+
+  // Show loading overlay
+  var overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('show');
+
+  // Submit the form after a short delay to show the loading animation
+  var form = document.getElementById('orderForm');
+  setTimeout(function () {
+    form.submit();
+  }, 600);
+
+  return false;
+}
+
+/* ===== Focus glow on form labels ===== */
+document.querySelectorAll('.form-group input').forEach(function (inp) {
+  inp.addEventListener('focus', function () {
+    var lbl = this.closest('.form-group').querySelector('label');
+    if (lbl) lbl.style.color = '#2c3e50';
+  });
+  inp.addEventListener('blur', function () {
+    var lbl = this.closest('.form-group').querySelector('label');
+    if (lbl) lbl.style.color = '#222222';
+  });
+});
+
+/* ===== Ripple effect on pay button ===== */
+document.getElementById('payBtn').addEventListener('click', function (e) {
+  var r = document.createElement('span');
+  var rect = this.getBoundingClientRect();
+  var size = Math.max(rect.width, rect.height) * 0.6;
+  var x = e.clientX - rect.left - size / 2;
+  var y = e.clientY - rect.top - size / 2;
+  r.style.cssText =
+    'position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);' +
+    'width:' + size + 'px;height:' + size + 'px;' +
+    'left:' + x + 'px;top:' + y + 'px;' +
+    'animation:ripple 0.6s ease-out forwards;pointer-events:none;';
+  this.appendChild(r);
+  setTimeout(function () { r.remove(); }, 600);
+});
+</script>
+
+</body>
+</html>

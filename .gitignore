@@ -1,0 +1,33 @@
+# ===== Maven =====
+target/
+*.class
+*.jar
+*.war
+*.zip
+*.tar.gz
+*.rar
+
+# ===== IDE =====
+.idea/
+*.iml
+*.iws
+*.ipr
+.settings/
+.project
+.classpath
+.vscode/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Misc =====
+*.tmp
+*.bak

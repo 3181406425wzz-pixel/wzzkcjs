@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的订单 - WZZ严选</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", sans-serif; background: #f1f5f9; color: #334155; min-height: 100vh; }
+
+.top-bar { display: flex; align-items: center; gap: 16px; padding: 16px 32px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.top-bar a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #64748b; text-decoration: none; padding: 7px 16px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; }
+.top-bar a:hover { background: #f1f5f9; color: #1a73e8; border-color: #1a73e8; }
+
+.main { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+.page-title { font-size: 22px; font-weight: 700; color: #1e293b; margin-bottom: 24px; }
+
+.order-card { background: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; }
+.order-id { font-size: 16px; font-weight: 700; color: #1e293b; }
+
+.status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-已下单 { background: #dbeafe; color: #1d4ed8; }
+.status-已发货 { background: #ffedd5; color: #ea580c; }
+.status-已签收 { background: #d1fae5; color: #059669; }
+.status-已取消 { background: #e2e8f0; color: #64748b; }
+.status-退货中 { background: #fce7f3; color: #db2777; }
+.status-已退货 { background: #e0e7ff; color: #4338ca; }
+.status-拒绝退货 { background: #fee2e2; color: #dc2626; }
+
+.order-items { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.item-row { display: flex; gap: 14px; align-items: center; }
+.item-img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: linear-gradient(135deg, #e0e7ff, #c7d2fe); flex-shrink: 0; }
+.item-img-placeholder { width: 64px; height: 64px; border-radius: 8px; background: linear-gradient(135deg, #e0e7ff, #c7d2fe); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.item-info { flex: 1; }
+.item-name { font-size: 14px; font-weight: 600; color: #1e293b; }
+.item-meta { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+
+.order-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.order-time { font-size: 12px; color: #94a3b8; }
+.order-total { font-size: 18px; font-weight: 700; color: #e60012; }
+.order-action { display: flex; gap: 10px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.btn-outline { border: 1px solid #1a73e8; color: #1a73e8; background: #fff; }
+.btn-outline:hover { background: #eff6ff; }
+.btn-success { border: 1px solid #059669; color: #059669; background: #fff; }
+.btn-success:hover { background: #ecfdf5; }
+.btn-warning { border: 1px solid #db2777; color: #db2777; background: #fff; }
+.btn-warning:hover { background: #fdf2f8; }
+
+.empty { text-align: center; padding: 80px 20px; }
+.empty-icon { font-size: 64px; margin-bottom: 16px; }
+.empty-text { font-size: 16px; color: #94a3b8; margin-bottom: 20px; }
+.empty-link { display: inline-block; padding: 12px 28px; background: linear-gradient(135deg, #1a73e8, #6366f1); color: #fff; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; }
+.empty-link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,115,232,0.35); }
+
+.return-info { font-size: 12px; color: #64748b; margin-top: 8px; padding: 8px 12px; background: #f8fafc; border-radius: 6px; }
+.return-info .r-label { color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="/shop">返回商城</a>
+</div>
+
+<div class="main">
+  <div class="page-title">&#x1f4e6; 我的订单</div>
+
+  <div class="empty" th:if="${orders == null or orders.isEmpty()}">
+    <div class="empty-icon">&#x1f6cd;&#xfe0f;</div>
+    <div class="empty-text">暂无订单，去逛逛吧！</div>
+    <a href="/shop" class="empty-link">去购物</a>
+  </div>
+
+  <div th:each="order : ${orders}" class="order-card">
+    <div class="order-header">
+      <div class="order-id">订单号：<span th:text="${order.id}">1001</span></div>
+      <span class="status-badge" th:class="'status-badge status-' + ${order.status}" th:text="${order.status}">已下单</span>
+    </div>
+
+    <div class="order-items">
+      <div th:each="item : ${#ctx.getVariable('items_' + order.id)}" class="item-row">
+        <img th:if="${item.productPhoto != null}" class="item-img" th:src="${item.productPhoto}" th:alt="${item.productName}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="display:block;" />
+        <div th:if="${item.productPhoto != null}" class="item-img-placeholder" style="display:none;">&#x1f4e6;</div>
+        <div th:unless="${item.productPhoto != null}" class="item-img-placeholder">&#x1f4e6;</div>
+        <div class="item-info">
+          <div class="item-name" th:text="${item.productName}">商品名称</div>
+          <div class="item-meta">¥<span th:text="${item.price}">价</span> x <span th:text="${item.quantity}">数量</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-footer">
+      <div>
+        <div class="order-time" th:text="${order.createTime}">下单时间</div>
+        <div class="order-total">¥<span th:text="${order.totalAmount}">总额</span></div>
+      </div>
+      <div class="order-action">
+        <!-- 确认收货（已发货状态下显示） -->
+        <form th:if="${order.status == '已发货'}" action="/order/confirmReceipt" method="post" style="display:inline;" onsubmit="return confirm('确认已收到商品？')">
+          <input type="hidden" name="id" th:value="${order.id}" />
+          <button type="submit" class="btn btn-success">&#x2705; 确认收货</button>
+        </form>
+
+        <!-- 申请退货（已签收状态下显示） -->
+        <a th:if="${order.status == '已签收'}" class="btn btn-warning" th:href="@{/order/return/{id}(id=${order.id})}">&#x1f504; 申请退货</a>
+
+        <a class="btn btn-outline" th:href="@{/order/detail/{id}(id=${order.id})}">查看详情</a>
+      </div>
+    </div>
+
+    <!-- 退货信息展示 -->
+    <div th:if="${order.status == '退货中' or order.status == '已退货' or order.status == '拒绝退货'}" class="return-info">
+      <span class="r-label">退货原因：</span><span th:text="${order.returnReason}">原因</span>
+      <span th:if="${order.returnReply != null}" style="margin-left:16px;">
+        <span class="r-label">客服回复：</span><span th:text="${order.returnReply}">回复</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

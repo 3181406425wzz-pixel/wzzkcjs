@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>用户管理 - WZZ严选</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+  background: #f5f5f7; color: #1e293b; padding: 28px 32px;
+  -webkit-font-smoothing: antialiased;
+}
+.page-h1 { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+
+.tbl-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th { padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; background: #fafafa; white-space: nowrap; }
+tbody td { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid transparent; }
+.badge-active { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.badge-inactive { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+
+.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; font-family: inherit; background: #fff; color: #475569; transition: all 0.2s; }
+.btn-sm:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+.btn-sm.warning { background: #ea580c; color: #fff; border-color: #ea580c; }
+.btn-sm.warning:hover { background: #c2410c; }
+.btn-sm.success { background: #16a34a; color: #fff; border-color: #16a34a; }
+.btn-sm.success:hover { background: #15803d; }
+.btn-sm.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+.btn-sm.danger:hover { background: #b91c1c; }
+
+.empty-state { text-align: center; padding: 60px 24px; }
+.empty-state .icon { font-size: 36px; color: #cbd5e1; margin-bottom: 12px; }
+.empty-state .text { font-size: 15px; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<h1 class="page-h1">&#x263A; 用户管理</h1>
+<p class="page-sub">管理系统中的所有注册用户</p>
+
+<div class="tbl-card" th:if="${users != null and not users.isEmpty()}">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>用户名</th>
+        <th>邮箱</th>
+        <th>手机号</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="user : ${users}">
+        <td th:text="${user.id}" style="color:#94a3b8;">1</td>
+        <td style="font-weight:500;" th:text="${user.username}">用户名</td>
+        <td th:text="${user.email != null ? user.email : '-'}">邮箱</td>
+        <td th:text="${user.phone != null ? user.phone : '-'}">手机号</td>
+        <td>
+          <span class="badge" th:class="'badge badge-' + (${user.active == 1} ? 'active' : 'inactive')" th:text="${user.active == 1} ? '启用' : '禁用'">启用</span>
+        </td>
+        <td style="display:flex;gap:8px;align-items:center;">
+          <a th:if="${user.active == 1}" class="btn-sm warning" th:href="@{/user/toggleActive(id=${user.id},active=0)}">禁用</a>
+          <a th:if="${user.active == 0}" class="btn-sm success" th:href="@{/user/toggleActive(id=${user.id},active=1)}">启用</a>
+          <a class="btn-sm danger" th:href="@{/user/delete(id=${user.id})}" onclick="return confirm('确定要删除该用户吗？此操作不可恢复。')">删除</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="empty-state" th:unless="${users != null and not users.isEmpty()}">
+  <div class="icon">&#x1F465;</div>
+  <div class="text">暂无用户数据</div>
+</div>
+
+</body>
+</html>

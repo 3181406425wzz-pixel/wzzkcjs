@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>评价管理 - WZZ严选</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+  background: #f5f5f7; color: #1e293b; padding: 28px 32px;
+  -webkit-font-smoothing: antialiased;
+}
+.page-h1 { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+
+.tbl-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th { padding: 14px 20px; text-align: left; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; background: #fafafa; white-space: nowrap; }
+tbody td { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+
+.link { color: #2c3e50; text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+
+.rating { font-size: 14px; letter-spacing: 2px; }
+
+.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; font-family: inherit; background: #fff; color: #475569; transition: all 0.2s; }
+.btn-sm:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+.btn-sm.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+.btn-sm.danger:hover { background: #b91c1c; }
+
+.empty-state { text-align: center; padding: 60px 24px; }
+.empty-state .icon { font-size: 36px; color: #cbd5e1; margin-bottom: 12px; }
+.empty-state .text { font-size: 15px; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<h1 class="page-h1">&#x2605; 评价管理</h1>
+<p class="page-sub">管理所有用户的商品评价</p>
+
+<div class="tbl-card" th:if="${reviews != null and !reviews.isEmpty()}">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:50px;">ID</th>
+        <th>商品</th>
+        <th style="width:90px;">用户</th>
+        <th style="width:90px;">评分</th>
+        <th>内容</th>
+        <th style="width:140px;">时间</th>
+        <th style="width:80px;">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="r : ${reviews}">
+        <td style="color:#94a3b8;" th:text="${r.id}">1</td>
+        <td><a class="link" th:href="@{/product/detail/{id}(id=${r.productId})}" target="_top" th:text="${r.productName}">商品名</a></td>
+        <td th:text="${r.username}" style="color:#475569;">用户</td>
+        <td>
+          <span class="rating" th:switch="${r.rating != null ? r.rating : 5}">
+            <span th:case="5">&#x2605;&#x2605;&#x2605;&#x2605;&#x2605;</span>
+            <span th:case="4">&#x2605;&#x2605;&#x2605;&#x2605;&#x2606;</span>
+            <span th:case="3">&#x2605;&#x2605;&#x2605;&#x2606;&#x2606;</span>
+            <span th:case="2">&#x2605;&#x2605;&#x2606;&#x2606;&#x2606;</span>
+            <span th:case="1">&#x2605;&#x2606;&#x2606;&#x2606;&#x2606;</span>
+          </span>
+        </td>
+        <td th:text="${r.content}" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">内容</td>
+        <td style="color:#94a3b8;font-size:13px;" th:text="${r.createTime}">时间</td>
+        <td><a class="btn-sm danger" th:href="@{/review/delete/{id}(id=${r.id})}" onclick="return confirm('确定要删除这条评价吗？')">删除</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="tbl-card" th:unless="${reviews != null and !reviews.isEmpty()}">
+  <div class="empty-state">
+    <div class="icon">&#x1F4DD;</div>
+    <div class="text">暂无评价数据</div>
+  </div>
+</div>
+
+</body>
+</html>
